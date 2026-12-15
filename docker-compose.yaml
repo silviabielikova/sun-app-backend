@@ -1,0 +1,32 @@
+services:
+  overpass:
+    image: wiktorn/overpass-api:latest
+    container_name: overpass-brno
+    ports:
+      - "12345:80"
+    environment:
+      OVERPASS_META: "yes"
+      OVERPASS_MODE: "init"
+      OVERPASS_PLANET_URL: "file:///db/brno.osm.bz2"
+      OVERPASS_RULES_LOAD: "10"
+      OVERPASS_SPACE: "2000000000"
+      OVERPASS_MAX_TIMEOUT: "180"
+      OVERPASS_ALLOW_DUPLICATE_QUERIES: "yes"
+    volumes:
+      - ./overpass/data:/db
+    restart: unless-stopped
+
+  shadow-server:
+    build:
+      context: ./shadow-server
+      dockerfile: Dockerfile
+    container_name: shadow-server
+    ports:
+      - "8000:8000"
+    environment:
+      DSM_PATH: "/data/dsm.tif"
+      SHADOW_CACHE_DIR: "/data/cache"
+    volumes:
+      - ./shadow-server/data/dsm.tif:/data/dsm.tif:ro
+      - ./shadow-server/data/cache:/data/cache
+    restart: unless-stopped
