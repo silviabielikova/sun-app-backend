@@ -1,4 +1,3 @@
-shadow-server/
 overpass/data/*
 !overpass/data/.gitkeep
 .DS_Store
